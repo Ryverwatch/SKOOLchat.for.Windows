@@ -1,0 +1,36 @@
+name: Build Jynx Windows
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      RUSTFLAGS: -C target-feature=+crt-static
+      BUILD_NUMBER: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build release exe
+        run: cargo build --release
+
+      - name: Write version file
+        shell: bash
+        run: printf '%s' "${{ github.run_number }}" > target/release/version.txt
+
+      - name: Publish public download
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: SKOOLchat Windows (latest)
+          make_latest: true
+          overwrite_files: true
+          body: Download SKOOLchat-Windows.exe below and double-click it to run.
+          files: |
+            target/release/SKOOLchat-Windows.exe
+            target/release/version.txt
