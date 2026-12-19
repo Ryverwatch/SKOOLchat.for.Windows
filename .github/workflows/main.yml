@@ -1,4 +1,4 @@
-name: Build SKOOLchat Windows
+name: Build Jynx Windows
 
 on:
   push:
@@ -11,15 +11,16 @@ jobs:
   build:
     runs-on: windows-latest
     env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
       RUSTFLAGS: -C target-feature=+crt-static
       BUILD_NUMBER: ${{ github.run_number }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - name: Build release exe
+      - name: Build the app and the installer
         run: cargo build --release
 
-      - name: Remove the old exe and add the new one on the latest release
+      - name: Replace the files on the latest release
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -30,11 +31,19 @@ jobs:
           # Make the "latest" release if it doesn't exist yet
           if ! gh release view latest --repo "$REPO" > /dev/null 2>&1; then
             gh release create latest --repo "$REPO" --latest \
-              --title "SKOOLchat Windows (latest)" \
-              --notes "Download SKOOLchat-Windows.exe below and double-click it to run."
+              --title "Jynx Windows (latest)" \
+              --notes "Download Jynx-Setup.exe below and double-click it to install Jynx."
           fi
+          gh release edit latest --repo "$REPO" --latest \
+            --title "Jynx Windows (latest)" \
+            --notes "Download Jynx-Setup.exe below and double-click it to install Jynx. After that, Jynx updates itself." || true
 
-          # Remove the old files, then add the new ones
-          gh release delete-asset latest SKOOLchat-Windows.exe --repo "$REPO" --yes || true
-          gh release delete-asset latest version.txt --repo "$REPO" --yes || true
-          gh release upload latest target/release/SKOOLchat-Windows.exe target/release/version.txt --repo "$REPO"
+          # Remove the old files (including ones from before the rename), then add the new ones
+          for f in Jynx.exe Jynx-Setup.exe version.txt SKOOLchat-Windows.exe; do
+            gh release delete-asset latest "$f" --repo "$REPO" --yes || true
+          done
+          gh release upload latest \
+            target/release/Jynx-Setup.exe \
+            target/release/Jynx.exe \
+            target/release/version.txt \
+            --repo "$REPO"
