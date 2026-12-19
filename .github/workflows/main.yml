@@ -1,4 +1,4 @@
-name: Build Jynx Windows
+name: Build SKOOLchat Windows
 
 on:
   push:
@@ -19,18 +19,22 @@ jobs:
       - name: Build release exe
         run: cargo build --release
 
-      - name: Write version file
+      - name: Remove the old exe and add the new one on the latest release
         shell: bash
-        run: printf '%s' "${{ github.run_number }}" > target/release/version.txt
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          REPO="${{ github.repository }}"
+          printf '%s' "${{ github.run_number }}" > target/release/version.txt
 
-      - name: Publish public download
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: latest
-          name: SKOOLchat Windows (latest)
-          make_latest: true
-          overwrite_files: true
-          body: Download SKOOLchat-Windows.exe below and double-click it to run.
-          files: |
-            target/release/SKOOLchat-Windows.exe
-            target/release/version.txt
+          # Make the "latest" release if it doesn't exist yet
+          if ! gh release view latest --repo "$REPO" > /dev/null 2>&1; then
+            gh release create latest --repo "$REPO" --latest \
+              --title "SKOOLchat Windows (latest)" \
+              --notes "Download SKOOLchat-Windows.exe below and double-click it to run."
+          fi
+
+          # Remove the old files, then add the new ones
+          gh release delete-asset latest SKOOLchat-Windows.exe --repo "$REPO" --yes || true
+          gh release delete-asset latest version.txt --repo "$REPO" --yes || true
+          gh release upload latest target/release/SKOOLchat-Windows.exe target/release/version.txt --repo "$REPO"
