@@ -1,12 +1,18 @@
 [package]
-name = "skoolchat-windows"
+name = "jynx-windows"
 version = "1.0.0"
 edition = "2021"
-description = "SKOOLchat Windows"
+description = "Jynx"
 
+# The app itself
 [[bin]]
-name = "SKOOLchat-Windows"
+name = "Jynx"
 path = "src/main.rs"
+
+# The small installer people download first
+[[bin]]
+name = "Jynx-Setup"
+path = "src/setup.rs"
 
 [dependencies]
 tao = "0.30"

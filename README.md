@@ -1,55 +1,47 @@
-# SKOOLchat — Your school. Your conversations.
+# Jynx for Windows
 
-SKOOLchat is for chatting with your friends at school. SKOOLchat Windows puts it
-right on your desktop. Open it like any other app, with no browser tabs and no
-address bar, and jump straight into the conversation.
+**Your school. Your conversations.**
+
+Jynx is for chatting with your friends at school. This is the Windows app.
 
 Website: https://jynx.figma.site
 
 ---
 
-## Get the app
+## Install
 
 1. Open the **Releases** page of this repository (right side of the main page).
-2. Download **SKOOLchat-Windows.exe** from the newest release.
-3. Double-click it. That's it. There's nothing to install.
+2. Download **Jynx-Setup.exe** and double-click it.
+3. Wait a few seconds. It downloads Jynx, adds a **Desktop** and **Start Menu** shortcut, and opens it.
 
-**First time on Windows?** You may see "Windows protected your PC". Click
-**More info**, then **Run anyway**. The app is safe; Windows just doesn't
-recognize new apps yet.
+From then on, open Jynx with the shortcut. You only run the installer once.
 
-**Needs:** Windows 10 or 11 with the Microsoft WebView2 Runtime. It's already
-included on Windows 11 and up-to-date Windows 10. If it's missing, you can get it
-free from https://developer.microsoft.com/microsoft-edge/webview2/
+**Seeing "Windows protected your PC"?** Click **More info**, then **Run anyway**.
+Windows shows this for new apps it doesn't recognize yet.
 
-## What you get
+**Needs:** Windows 10 or 11 with the Microsoft WebView2 Runtime. It's already included on
+Windows 11 and up-to-date Windows 10. If it's missing, get it free from
+https://developer.microsoft.com/microsoft-edge/webview2/
 
-- Opens full screen, ready to chat
-- Resize it, minimize it, or snap it next to whatever else you're doing
-- Stays signed in, so you don't log in every time
-- Links to other websites open in your normal browser, so your chats stay put
-- A friendly "Try again" screen if your internet drops
+## Updates
+
+When there's a new version, Jynx shows a **New Version Available** popup each time it opens.
+Click **Download and install automatically** and Jynx updates itself in the same place, so your
+shortcut and your settings (including staying signed in) stay exactly as they were.
 
 ---
 
 ## For developers
 
-SKOOLchat Windows is a small Rust app that shows the website in a WebView2 window.
+Every time you save a change to this repository, GitHub Actions builds two programs and
+publishes them on the **latest** release:
 
-**Build in the cloud (no setup):** every time you save a change to this repo,
-GitHub Actions builds the app and publishes a new numbered release.
-
-**Build on your own PC:** install Rust (https://rustup.rs) and run
-`cargo build --release`, or double-click `build.bat`.
-
-| File | What it does |
+| File | What it is |
 | --- | --- |
-| `src/main.rs` | The app itself |
-| `Cargo.toml` | Dependencies and release settings |
-| `build.rs`, `app.rc`, `icon.ico` | Put the SKOOLchat icon on the exe |
-| `icon_64.rgba` | Window and taskbar icon |
-| `.github/workflows/build.yml` | The cloud build that makes each release |
+| `Jynx-Setup.exe` | The installer people download (`src/setup.rs`) |
+| `Jynx.exe` | The app itself, installed to `%LOCALAPPDATA%\Programs\Jynx` and used for updates (`src/main.rs`) |
+| `version.txt` | The build number the app compares against to find updates |
 
-Login data is stored in `%LOCALAPPDATA%\SKOOLchatWindows`.
+Settings and login data are stored in `%LOCALAPPDATA%\Jynx`, separate from the program file.
 
 **Your school. Your conversations.**

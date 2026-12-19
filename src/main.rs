@@ -13,7 +13,7 @@ use tao::{
 };
 use wry::{WebContext, WebViewBuilder};
 
-const APP_NAME: &str = "SKOOLchat Windows";
+const APP_NAME: &str = "Jynx";
 const SITE_URL: &str = "https://jynx.figma.site";
 const SITE_HOST: &str = "jynx.figma.site:443";
 
@@ -30,7 +30,7 @@ const OFFLINE_HTML: &str = r#"<!doctype html>
 <html>
 <head>
 <meta charset="utf-8">
-<title>SKOOLchat Windows</title>
+<title>Jynx</title>
 <style>
   html, body { height: 100%; margin: 0; }
   body {
@@ -50,7 +50,7 @@ const OFFLINE_HTML: &str = r#"<!doctype html>
 <body>
   <div class="card">
     <h1>Can't connect</h1>
-    <p>SKOOLchat Windows couldn't reach the website. Check your internet connection and try again.</p>
+    <p>Jynx couldn't reach the website. Check your internet connection and try again.</p>
     <button onclick="window.ipc.postMessage('retry')">Try again</button>
   </div>
 </body>
@@ -71,7 +71,7 @@ fn data_dir() -> PathBuf {
     let base = std::env::var_os("LOCALAPPDATA")
         .map(PathBuf::from)
         .unwrap_or_else(std::env::temp_dir);
-    base.join("SKOOLchatWindows")
+    base.join("Jynx")
 }
 
 /// Pull the host name out of a URL, e.g. "https://a.b.com:443/x" -> "a.b.com".
@@ -224,7 +224,7 @@ const DEVICE_SCRIPT: &str = r#"
       'display:flex;align-items:center;gap:10px;padding:0 12px;box-sizing:border-box;' +
       'background:#111;color:#fff;font:600 14px Segoe UI,Arial,sans-serif;';
     var title = document.createElement('span');
-    title.textContent = 'SKOOLchat Windows';
+    title.textContent = 'Jynx';
     title.style.cssText = 'margin-right:6px;';
     function mk(text) {
       var b = document.createElement('button');
@@ -257,7 +257,7 @@ const DEVICE_SCRIPT: &str = r#"
       box.innerHTML =
         '<div style="font-size:18px;font-weight:600;margin-bottom:8px">New Version Available</div>' +
         '<div id="skc-upd-msg" style="margin-bottom:16px;color:#444;line-height:1.4">' +
-        'A new version of SKOOLchat Windows is ready. This message will keep showing each time you open ' +
+        'A new version of Jynx is ready. This message will keep showing each time you open ' +
         'the app until you update.</div>' +
         '<div style="display:flex;flex-direction:column;gap:8px">' +
         ubtn('skc-upd-auto', 'Download and install automatically', true) +
@@ -270,7 +270,7 @@ const DEVICE_SCRIPT: &str = r#"
         this.disabled = true;
         this.style.opacity = '.6';
         document.getElementById('skc-upd-msg').textContent =
-          'Downloading the new version. SKOOLchat will restart when it is ready...';
+          'Downloading the new version. Jynx will restart when it is ready...';
         send('win:autoupdate');
       });
       document.getElementById('skc-upd-gh').addEventListener('click', function () {
@@ -451,7 +451,7 @@ fn update_base() -> String {
 }
 
 fn staged_exe() -> PathBuf {
-    data_dir().join("update").join("SKOOLchat-Windows-new.exe")
+    data_dir().join("update").join("Jynx-new.exe")
 }
 
 /// Run a PowerShell command without showing a window; returns its output on success.
@@ -503,7 +503,7 @@ fn download_update() -> bool {
     let _ = std::fs::create_dir_all(&dir);
     let tmp = dir.join("download.tmp");
     let script = format!(
-        "{}Invoke-WebRequest -UseBasicParsing -Uri '{}/SKOOLchat-Windows.exe' -OutFile '{}' -TimeoutSec 600",
+        "{}Invoke-WebRequest -UseBasicParsing -Uri '{}/Jynx.exe' -OutFile '{}' -TimeoutSec 600",
         PS_TLS,
         update_base(),
         tmp.display()
