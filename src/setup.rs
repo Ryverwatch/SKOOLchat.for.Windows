@@ -5,6 +5,7 @@
 use std::os::windows::process::CommandExt;
 use std::path::PathBuf;
 use std::process::Command;
+use std::time::Duration;
 
 use tao::{
     dpi::LogicalSize,
@@ -73,8 +74,8 @@ fn install_dir() -> PathBuf {
     base.join("Programs").join("Jynx")
 }
 
-/// Run a PowerShell command without showing a window; returns its output on success.
-fn run_powershell(script: &str) -> Option<String> {
+/// Run a PowerShell command without showing a window. Returns the error text if it fails.
+fn run_powershell(script: &str) -> Result<String, String> {
     let out = Command::new("powershell")
         .args([
             "-NoProfile",
@@ -86,12 +87,43 @@ fn run_powershell(script: &str) -> Option<String> {
         ])
         .creation_flags(0x0800_0000)
         .output()
-        .ok()?;
+        .map_err(|e| format!("Couldn't start PowerShell: {}", e))?;
     if out.status.success() {
-        Some(String::from_utf8_lossy(&out.stdout).trim().to_string())
+        Ok(String::from_utf8_lossy(&out.stdout).trim().to_string())
     } else {
-        None
+        let err = String::from_utf8_lossy(&out.stderr).trim().to_string();
+        let short: String = err.chars().take(160).collect();
+        Err(short)
     }
+}
+
+/// Check the downloaded file. Security software can briefly lock a new download, so retry a few times.
+fn check_download(path: &std::path::Path) -> Result<(), String> {
+    let mut last_err = String::new();
+    for _ in 0..8 {
+        match std::fs::read(path) {
+            Ok(bytes) => {
+                if bytes.len() <= 100_000 {
+                    return Err(format!(
+                        "The download was too small ({} bytes). Please try again in a minute.",
+                        bytes.len()
+                    ));
+                }
+                if !bytes.starts_with(b"MZ") {
+                    return Err("The download wasn't a Windows program. Please try again in a minute.".to_string());
+                }
+                return Ok(());
+            }
+            Err(e) => {
+                last_err = e.to_string();
+                std::thread::sleep(Duration::from_secs(1));
+            }
+        }
+    }
+    Err(format!(
+        "Couldn't read the downloaded file. Antivirus may have blocked it: {}",
+        last_err
+    ))
 }
 
 /// Download Jynx, put it in place and create the shortcuts. Returns the path to Jynx.exe.
@@ -110,18 +142,18 @@ fn install(status: impl Fn(&str)) -> Result<PathBuf, String> {
         APP_EXE,
         tmp.display()
     );
-    if run_powershell(&script).is_none() {
+    if let Err(e) = run_powershell(&script) {
         let _ = std::fs::remove_file(&tmp);
-        return Err("Couldn't download Jynx. Check your internet connection and try again.".to_string());
+        return Err(format!(
+            "Couldn't download Jynx. Check your internet connection and try again. ({})",
+            e
+        ));
     }
 
     // Make sure we really downloaded a Windows program.
-    let valid = std::fs::read(&tmp)
-        .map(|b| b.len() > 1_000_000 && b.starts_with(b"MZ"))
-        .unwrap_or(false);
-    if !valid {
+    if let Err(e) = check_download(&tmp) {
         let _ = std::fs::remove_file(&tmp);
-        return Err("The download didn't look right. Please try again in a minute.".to_string());
+        return Err(e);
     }
 
     status("Installing...");
@@ -198,7 +230,10 @@ fn main() {
     let ipc_proxy = proxy.clone();
 
     let window = WindowBuilder::new()
-        .with_title("Jynx Setup")
+        .with_title(format!(
+            "Jynx Setup (build {})",
+            option_env!("BUILD_NUMBER").unwrap_or("local")
+        ))
         .with_inner_size(LogicalSize::new(440.0, 280.0))
         .with_resizable(false)
         .with_maximizable(false)
